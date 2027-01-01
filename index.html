@@ -3,19 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>La Provincia Misteriosa 🇮🇹</title>
-  <link rel="stylesheet" href="style.css">
+  <title>La Provincia Misteriosa • Letterando</title>
+  <meta name="description" content="Indovina la provincia italiana segreta in 6 tentativi: a ogni tentativo un pin sulla mappa, la distanza in km, la direzione e il termometro freddo/caldo. Sfida giornaliera e modalità infinita, gratis e senza pubblicità.">
+  <link rel="canonical" href="https://provincia-misteriosa.letterando.it/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="La Provincia Misteriosa • Letterando">
+  <meta property="og:description" content="Indovina la provincia segreta in 6 tentativi seguendo la rotta sulla mappa d'Italia: distanza, direzione e termometro freddo/caldo.">
+  <meta property="og:url" content="https://provincia-misteriosa.letterando.it/">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#d96b27">
+  <link rel="stylesheet" href="style.css?v=20270101">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 
+  <div class="topbar">
+    <a class="letterando-link" href="https://www.letterando.it/">← Tutti i giochi di Letterando</a>
+  </div>
+
   <!-- Header -->
   <header class="game-header">
     <div class="header-left">
       <div class="logo-container" title="La Provincia Misteriosa">
-        <svg class="italy-logo" viewBox="0 0 100 100" width="40" height="40">
+        <svg class="italy-logo" viewBox="0 0 100 100" width="40" height="40" aria-hidden="true">
           <circle cx="50" cy="50" r="46" fill="#e65100" />
           <path d="M 33 25 L 44 25 L 44 75 L 33 75 Z" fill="#009246"/>
           <path d="M 44 25 L 56 25 L 56 75 L 44 75 Z" fill="#ffffff"/>
@@ -28,12 +42,12 @@
 
     <div class="header-right">
       <div class="mode-switch">
-        <button id="btn-daily" class="mode-btn active">Giornaliera</button>
-        <button id="btn-infinite" class="mode-btn">Infinita</button>
+        <button id="btn-daily" class="mode-btn active" type="button">Giornaliera</button>
+        <button id="btn-infinite" class="mode-btn" type="button">Infinita</button>
       </div>
-      <button id="btn-stats" class="icon-btn" title="Statistiche">📊</button>
-      <button id="btn-help" class="icon-btn" title="Regole del gioco">❓</button>
-      <button id="btn-surrender" class="action-btn surrender-btn" title="Mi arrendo">🏳️ Arrenditi</button>
+      <button id="btn-stats" class="icon-btn" type="button" title="Statistiche">📊</button>
+      <button id="btn-help" class="icon-btn" type="button" title="Regole del gioco">❓</button>
+      <button id="btn-surrender" class="action-btn surrender-btn" type="button" title="Mi arrendo">🏳️ Arrenditi</button>
     </div>
   </header>
 
@@ -41,62 +55,93 @@
   <main class="game-container">
     <div id="toast-container" class="toast-container"></div>
 
-    <!-- Griglia Tentativi -->
-    <div class="board-wrapper">
-      <div id="game-board" class="game-board"></div>
-    </div>
+    <p class="subtitle">Indovina la provincia segreta in <strong>6 tentativi</strong>: segui la rotta sulla mappa, tra distanza, direzione e termometro.</p>
 
-    <!-- Pulsante Nuova Partita in-game per la modalità infinita -->
-    <div id="in-game-action-box" class="in-game-action-box hidden">
-      <button id="btn-quick-new-game" class="primary-btn">Nuova Partita 🔄</button>
-    </div>
+    <div class="play-area">
+      <!-- Mappa -->
+      <section class="map-card" aria-label="Mappa d'Italia con il percorso dei tentativi">
+        <svg id="italy-map" viewBox="0 0 340 430" role="img" aria-label="Mappa stilizzata dell'Italia">
+          <g id="map-land"></g>
+          <polyline id="map-route" class="map-route" points=""></polyline>
+          <g id="map-pins"></g>
+        </svg>
+        <p id="map-caption" class="map-caption">La rotta apparirà qui, tentativo dopo tentativo.</p>
+      </section>
 
-    <!-- Tastiera virtuale -->
-    <div class="keyboard-container" id="keyboard"></div>
+      <!-- Colonna di gioco -->
+      <section class="game-column">
+        <div id="hint-box" class="hint-box hidden"></div>
+
+        <form id="guess-form" class="guess-form" autocomplete="off">
+          <div class="input-wrap">
+            <input id="guess-input" type="text" placeholder="Scrivi una provincia…" aria-label="Provincia da provare" aria-expanded="false" aria-controls="suggestions">
+            <ul id="suggestions" class="suggestions hidden" role="listbox"></ul>
+          </div>
+          <button id="btn-guess" class="primary-btn guess-btn" type="submit">Prova</button>
+        </form>
+        <p id="attempts-left" class="attempts-left"></p>
+
+        <div id="attempts-list" class="attempts-list"></div>
+
+        <div id="in-game-action-box" class="in-game-action-box hidden">
+          <button id="btn-quick-new-game" class="primary-btn" type="button">Nuova Partita 🔄</button>
+        </div>
+      </section>
+    </div>
 
     <!-- Pulsante Donazione PayPal -->
     <div class="paypal-section">
       <p class="paypal-text">
         Il gioco è 100% gratuito e senza pubblicità. Se ti va di sostenere il progetto e offrire un caffè allo sviluppatore, puoi fare una donazione libera! ❤️
       </p>
-      <a href="https://www.paypal.com/paypalme/AlessioBaldacci" target="_blank" rel="noopener noreferrer" class="paypal-btn">
+      <a href="https://www.paypal.me/AlessioBaldacci" target="_blank" rel="noopener noreferrer" class="paypal-btn">
         ☕ Offri un caffè su PayPal
       </a>
     </div>
   </main>
 
   <!-- Modal Regole -->
-  <div id="modal-rules" class="modal open">
+  <div id="modal-rules" class="modal">
     <div class="modal-content">
-      <button class="modal-close" id="close-rules">&times;</button>
+      <button class="modal-close" id="close-rules" type="button" aria-label="Chiudi">&times;</button>
       <h2>Come Giocare</h2>
-      <p>Indovina la <strong>Provincia Italiana</strong> in 6 tentativi!</p>
+      <p>Indovina la <strong>provincia italiana segreta</strong> in <strong>6 tentativi</strong>, seguendo la rotta sulla mappa!</p>
       <ul class="rules-list">
-        <li>Ogni tentativo deve essere una provincia italiana valida.</li>
-        <li>Gli accenti e gli apostrofi vengono rimossi (es. <em>Forlì-Cesena</em> &rarr; <code>FORLI-CESENA</code>, <em>L'Aquila</em> &rarr; <code>LAQUILA</code>).</li>
-        <li><strong>Sia il trattino (-) che lo SPAZIO sono considerati caratteri a tutti gli effetti</strong> e si illuminano con i colori corrispondenti.</li>
-        <li>La griglia si espande in automatico in base alla lunghezza della provincia digitata.</li>
+        <li>Scrivi il nome di una provincia: mentre digiti compaiono i suggerimenti, così non devi preoccuparti di accenti, spazi o trattini. Vanno bene anche le forme brevi, come <em>Monza</em>, <em>Pesaro</em> o <em>Forlì</em>.</li>
+        <li>A ogni tentativo un <strong>pin</strong> segna la provincia provata sulla mappa e il percorso si disegna.</li>
+        <li>Il gioco ti dice a <strong>quanti km</strong> sei dalla provincia segreta (in linea d'aria, dal capoluogo), in <strong>che direzione</strong> devi andare e quanto sei <strong>caldo o freddo</strong>.</li>
+        <li>Dopo il <strong>quarto tentativo sbagliato</strong> arriva un indizio: la <strong>regione</strong> della provincia segreta.</li>
+        <li>La <strong>Giornaliera</strong> è uguale per tutti e cambia a mezzanotte; l'<strong>Infinita</strong> ti fa giocare quanto vuoi.</li>
       </ul>
 
-      <h3>Legenda Colori:</h3>
+      <h3>Il termometro:</h3>
       <div class="example-grid">
-        <div class="example-tile correct">R</div>
-        <p><strong class="text-correct">Verde:</strong> La lettera è corretta e nella posizione giusta.</p>
-        <div class="example-tile present">M</div>
-        <p><strong class="text-present">Giallo:</strong> La lettera è presente nella provincia, ma nella posizione sbagliata.</p>
-        <div class="example-tile absent">A</div>
-        <p><strong class="text-absent">Rosso:</strong> La lettera non appartiene alla provincia da indovinare.</p>
+        <div class="example-tile heat-hot">🔥</div>
+        <p><strong>Bollente:</strong> sei a meno di 25 km, la provincia segreta è lì vicino.</p>
+        <div class="example-tile heat-warm">🌡️</div>
+        <p><strong>Caldo:</strong> ti stai avvicinando, continua in quella direzione.</p>
+        <div class="example-tile heat-cold">🧊</div>
+        <p><strong>Gelido:</strong> sei dall'altra parte d'Italia: cambia rotta!</p>
       </div>
 
-      <button id="btn-start" class="primary-btn">Inizia a Giocare 🇮🇹</button>
+      <button id="btn-start" class="primary-btn" type="button">Inizia a Giocare 🇮🇹</button>
     </div>
   </div>
 
-  <!-- Modal Statistiche -->
+  <!-- Modal Fine Partita / Statistiche -->
   <div id="modal-stats" class="modal">
     <div class="modal-content">
-      <button class="modal-close" id="close-stats">&times;</button>
-      <h2>Statistiche Giocatore 📊</h2>
+      <button class="modal-close" id="close-stats" type="button" aria-label="Chiudi">&times;</button>
+      <h2 id="stats-title">Statistiche 📊</h2>
+
+      <div id="game-over-box" class="game-over-box hidden">
+        <p id="game-over-msg"></p>
+        <button id="btn-share" class="primary-btn share-btn" type="button">Condividi il risultato 📤</button>
+        <button id="btn-new-game" class="primary-btn hidden" type="button">Nuova Partita 🔄</button>
+        <button id="btn-go-infinite" class="primary-btn hidden" type="button">Gioca in modalità Infinita ♾️</button>
+      </div>
+
+      <h3 class="stats-heading">Le tue Giornaliere</h3>
       <div class="stats-grid">
         <div class="stat-card">
           <span class="stat-value" id="stat-played">0</span>
@@ -108,22 +153,18 @@
         </div>
         <div class="stat-card">
           <span class="stat-value" id="stat-streak">0</span>
-          <span class="stat-label">Striscia Attuale</span>
+          <span class="stat-label">Serie attuale</span>
         </div>
         <div class="stat-card">
           <span class="stat-value" id="stat-max-streak">0</span>
-          <span class="stat-label">Striscia Max</span>
+          <span class="stat-label">Serie max</span>
         </div>
       </div>
-
-      <div id="game-over-box" class="game-over-box hidden">
-        <p id="game-over-msg"></p>
-        <button id="btn-new-game" class="primary-btn">Nuova Partita 🔄</button>
-      </div>
+      <div id="distribution" class="distribution"></div>
     </div>
   </div>
 
-  <script src="province.js"></script>
-  <script src="script.js"></script>
+  <script src="province.js?v=20270101"></script>
+  <script src="script.js?v=20270101"></script>
 </body>
 </html>
